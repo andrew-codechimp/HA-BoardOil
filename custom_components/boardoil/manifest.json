@@ -6,6 +6,7 @@
     "@andrew-codechimp"
   ],
   "config_flow": true,
+  "connectivity": [ "network" ],
   "documentation": "https://github.com/andrew-codechimp/ha-boardoil",
   "integration_type": "service",
   "iot_class": "local_polling",
