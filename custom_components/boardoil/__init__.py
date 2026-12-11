@@ -69,8 +69,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # noqa:
         _LOGGER.critical(msg)
         return False
 
-    # Register custom services
-    await async_setup_services(hass)
+    async_setup_services(hass)
 
     return True
 

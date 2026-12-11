@@ -14,6 +14,7 @@ from homeassistant.core import (
     ServiceCall,
     ServiceResponse,
     SupportsResponse,
+    callback,
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv, service
@@ -673,7 +674,8 @@ async def async_add_card_comment_service(call: ServiceCall) -> None:
     await entry.runtime_data.coordinator.async_request_refresh()
 
 
-async def async_setup_services(hass: HomeAssistant) -> None:
+@callback
+def async_setup_services(hass: HomeAssistant) -> None:
     """Set up boardoil services."""
     hass.services.async_register(
         DOMAIN,
