@@ -35,7 +35,6 @@ from .api import (
 from .const import DOMAIN, LOGGER, MIN_HA_VERSION, MIN_REQUIRED_BOARDOIL_VERSION
 from .coordinator import BoardOilDataUpdateCoordinator
 from .data import BoardOilData
-from .services import async_setup_services
 from .util import create_unique_id
 
 if TYPE_CHECKING:
@@ -45,6 +44,11 @@ if TYPE_CHECKING:
     from .data import BoardOilConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
+
+_HA_VERSION_SUPPORTED = AwesomeVersion(HA_VERSION) >= AwesomeVersion(MIN_HA_VERSION)
+if _HA_VERSION_SUPPORTED:
+    # Services use action argument enums introduced in Home Assistant 2026.12.
+    from .services import async_setup_services
 
 PLATFORMS: list[Platform] = [
     Platform.EVENT,
@@ -56,7 +60,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # noqa: ARG001
     """Integration setup."""
-    if AwesomeVersion(HA_VERSION) < AwesomeVersion(MIN_HA_VERSION):  # pragma: no cover
+    if not _HA_VERSION_SUPPORTED:  # pragma: no cover
         msg = (
             "This integration requires at least Home Assistant version "
             f"{MIN_HA_VERSION}, you are running version {HA_VERSION}. "

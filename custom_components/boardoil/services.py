@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 import probatio
 
-from homeassistant.const import ATTR_CONFIG_ENTRY_ID
+from homeassistant.const import CommonServiceArgument
 from homeassistant.core import (
     HomeAssistant,
     ServiceCall,
@@ -59,21 +59,21 @@ class BoardOilServiceArgument(StrEnum):
 
 SERVICE_SCHEMA_GET_CARD = probatio.Schema(
     {
-        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required(CommonServiceArgument.CONFIG_ENTRY_ID): cv.string,
         probatio.Required(BoardOilServiceArgument.BOARD): cv.string,
         probatio.Required(BoardOilServiceArgument.CARD_ID): cv.positive_int,
     }
 )
 SERVICE_SCHEMA_GET_CARDS = probatio.Schema(
     {
-        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required(CommonServiceArgument.CONFIG_ENTRY_ID): cv.string,
         probatio.Required(BoardOilServiceArgument.BOARD): cv.string,
         probatio.Optional(BoardOilServiceArgument.COLUMN): cv.string,
     }
 )
 SERVICE_SCHEMA_ADD_CARD = probatio.Schema(
     {
-        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required(CommonServiceArgument.CONFIG_ENTRY_ID): cv.string,
         probatio.Required(BoardOilServiceArgument.BOARD): cv.string,
         probatio.Required(BoardOilServiceArgument.TITLE): cv.string,
         probatio.Optional(BoardOilServiceArgument.DESCRIPTION, default=""): cv.string,
@@ -91,7 +91,7 @@ SERVICE_SCHEMA_ADD_CARD = probatio.Schema(
 )
 SERVICE_SCHEMA_UPDATE_CARD = probatio.Schema(
     {
-        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required(CommonServiceArgument.CONFIG_ENTRY_ID): cv.string,
         probatio.Required(BoardOilServiceArgument.BOARD): cv.string,
         probatio.Required(BoardOilServiceArgument.CARD_ID): cv.positive_int,
         probatio.Optional(BoardOilServiceArgument.TITLE, default=""): cv.string,
@@ -110,21 +110,21 @@ SERVICE_SCHEMA_UPDATE_CARD = probatio.Schema(
 )
 SERVICE_SCHEMA_DELETE_CARD = probatio.Schema(
     {
-        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required(CommonServiceArgument.CONFIG_ENTRY_ID): cv.string,
         probatio.Required(BoardOilServiceArgument.BOARD): cv.string,
         probatio.Required(BoardOilServiceArgument.CARD_ID): cv.string,
     }
 )
 SERVICE_SCHEMA_ARCHIVE_CARD = probatio.Schema(
     {
-        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required(CommonServiceArgument.CONFIG_ENTRY_ID): cv.string,
         probatio.Required(BoardOilServiceArgument.BOARD): cv.string,
         probatio.Required(BoardOilServiceArgument.CARD_ID): cv.string,
     }
 )
 SERVICE_SCHEMA_ADD_CARD_COMMENT = probatio.Schema(
     {
-        probatio.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        probatio.Required(CommonServiceArgument.CONFIG_ENTRY_ID): cv.string,
         probatio.Required(BoardOilServiceArgument.BOARD): cv.string,
         probatio.Required(BoardOilServiceArgument.CARD_ID): cv.positive_int,
         probatio.Required(BoardOilServiceArgument.COMMENT): cv.string,
@@ -362,7 +362,7 @@ async def _get_user_id(
 async def async_get_card_service(call: ServiceCall) -> ServiceResponse:
     """Return card data for a given config entry, board id and card id."""
     entry: BoardOilConfigEntry = service.async_get_config_entry(
-        call.hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        call.hass, DOMAIN, call.data[CommonServiceArgument.CONFIG_ENTRY_ID]
     )
     board_param = str(call.data[BoardOilServiceArgument.BOARD])
     card_id = call.data[BoardOilServiceArgument.CARD_ID]
@@ -394,7 +394,7 @@ async def async_get_card_service(call: ServiceCall) -> ServiceResponse:
 async def async_get_cards_service(call: ServiceCall) -> ServiceResponse:
     """Return card data for a board, optionally filtered by column."""
     entry: BoardOilConfigEntry = service.async_get_config_entry(
-        call.hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        call.hass, DOMAIN, call.data[CommonServiceArgument.CONFIG_ENTRY_ID]
     )
     board_param = str(call.data[BoardOilServiceArgument.BOARD])
     column_param = call.data.get(BoardOilServiceArgument.COLUMN)
@@ -441,7 +441,7 @@ async def async_get_cards_service(call: ServiceCall) -> ServiceResponse:
 async def async_add_card_service(call: ServiceCall) -> None:
     """Add a card to a board."""
     entry: BoardOilConfigEntry = service.async_get_config_entry(
-        call.hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        call.hass, DOMAIN, call.data[CommonServiceArgument.CONFIG_ENTRY_ID]
     )
     tag_names = _normalize_tag_names(call.data.get(BoardOilServiceArgument.TAG_NAMES))
     url = call.data.get(BoardOilServiceArgument.EXTERNAL_URL)
@@ -494,7 +494,7 @@ async def async_add_card_service(call: ServiceCall) -> None:
 async def async_update_card_service(call: ServiceCall) -> None:
     """Update a card on a board."""
     entry: BoardOilConfigEntry = service.async_get_config_entry(
-        call.hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        call.hass, DOMAIN, call.data[CommonServiceArgument.CONFIG_ENTRY_ID]
     )
     board_param = str(call.data[BoardOilServiceArgument.BOARD])
     card_id = call.data[BoardOilServiceArgument.CARD_ID]
@@ -609,7 +609,7 @@ async def async_update_card_service(call: ServiceCall) -> None:
 async def async_delete_card_service(call: ServiceCall) -> None:
     """Delete a card from a board."""
     entry: BoardOilConfigEntry = service.async_get_config_entry(
-        call.hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        call.hass, DOMAIN, call.data[CommonServiceArgument.CONFIG_ENTRY_ID]
     )
 
     board_param = str(call.data[BoardOilServiceArgument.BOARD])
@@ -631,7 +631,7 @@ async def async_delete_card_service(call: ServiceCall) -> None:
 async def async_archive_card_service(call: ServiceCall) -> None:
     """Archive a card on a board."""
     entry: BoardOilConfigEntry = service.async_get_config_entry(
-        call.hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        call.hass, DOMAIN, call.data[CommonServiceArgument.CONFIG_ENTRY_ID]
     )
 
     board_param = str(call.data[BoardOilServiceArgument.BOARD])
@@ -653,7 +653,7 @@ async def async_archive_card_service(call: ServiceCall) -> None:
 async def async_add_card_comment_service(call: ServiceCall) -> None:
     """Add a comment to a card on a board."""
     entry: BoardOilConfigEntry = service.async_get_config_entry(
-        call.hass, DOMAIN, call.data[ATTR_CONFIG_ENTRY_ID]
+        call.hass, DOMAIN, call.data[CommonServiceArgument.CONFIG_ENTRY_ID]
     )
 
     board_param = str(call.data[BoardOilServiceArgument.BOARD])
