@@ -9,7 +9,7 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
 
-from homeassistant.const import ATTR_CONFIG_ENTRY_ID
+from homeassistant.const import CommonServiceArgument
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
@@ -173,7 +173,7 @@ async def test_mutation_actions(
             DOMAIN,
             action,
             {
-                ATTR_CONFIG_ENTRY_ID: mock_config_entry.entry_id,
+                CommonServiceArgument.CONFIG_ENTRY_ID: mock_config_entry.entry_id,
                 "board": " wORK ",
                 **data,
             },
@@ -205,7 +205,11 @@ async def test_response_actions(
     response = await hass.services.async_call(
         DOMAIN,
         action,
-        {ATTR_CONFIG_ENTRY_ID: mock_config_entry.entry_id, "board": "1", **data},
+        {
+            CommonServiceArgument.CONFIG_ENTRY_ID: mock_config_entry.entry_id,
+            "board": "1",
+            **data,
+        },
         blocking=True,
         return_response=True,
     )
@@ -235,7 +239,7 @@ async def test_missing_targets(
             DOMAIN,
             "add_card",
             {
-                ATTR_CONFIG_ENTRY_ID: mock_config_entry.entry_id,
+                CommonServiceArgument.CONFIG_ENTRY_ID: mock_config_entry.entry_id,
                 "board": "Work",
                 "title": "New task",
                 **data,
@@ -270,7 +274,11 @@ async def test_missing_response_target(
         await hass.services.async_call(
             DOMAIN,
             action,
-            {ATTR_CONFIG_ENTRY_ID: mock_config_entry.entry_id, "board": "Work", **data},
+            {
+                CommonServiceArgument.CONFIG_ENTRY_ID: mock_config_entry.entry_id,
+                "board": "Work",
+                **data,
+            },
             blocking=True,
             return_response=True,
         )
@@ -292,7 +300,11 @@ async def test_missing_board(
         await hass.services.async_call(
             DOMAIN,
             action,
-            {ATTR_CONFIG_ENTRY_ID: mock_config_entry.entry_id, "board": "999", **data},
+            {
+                CommonServiceArgument.CONFIG_ENTRY_ID: mock_config_entry.entry_id,
+                "board": "999",
+                **data,
+            },
             blocking=True,
             return_response=True,
         )
@@ -316,7 +328,7 @@ async def test_invalid_url(
             DOMAIN,
             action,
             {
-                ATTR_CONFIG_ENTRY_ID: mock_config_entry.entry_id,
+                CommonServiceArgument.CONFIG_ENTRY_ID: mock_config_entry.entry_id,
                 "board": "Work",
                 "external_url": url,
                 **{"add_card": {"title": "New task"}, "update_card": {"card_id": 101}}[
@@ -371,7 +383,11 @@ async def test_mutation_connection_errors(
         await hass.services.async_call(
             DOMAIN,
             action,
-            {ATTR_CONFIG_ENTRY_ID: mock_config_entry.entry_id, "board": "Work", **data},
+            {
+                CommonServiceArgument.CONFIG_ENTRY_ID: mock_config_entry.entry_id,
+                "board": "Work",
+                **data,
+            },
             blocking=True,
         )
     assert error.value.translation_key == "connection_error"
